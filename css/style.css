@@ -145,6 +145,7 @@ footer{border-top:1px solid var(--line);text-align:center;padding:30px 20px 44px
 .cover-quote::before{content:"「";position:absolute;left:-.05em;top:-.18em}
 .cover-quote::after{content:"」";position:absolute;right:-.05em;bottom:-.34em}
 .cover-quote:hover{color:var(--accent-deep)}
+.cover-quote rt{font-size:.38em;color:var(--soft);letter-spacing:.08em;font-family:var(--font-sans);opacity:.85;user-select:none}
 .cover-cite{display:block;margin:32px 0 0;font-style:normal;font-size:13px;letter-spacing:.18em;color:var(--muted)}
 .cover-cite::before{content:"";display:inline-block;width:24px;height:1px;background:var(--line);vertical-align:middle;margin-right:12px}
 .cover-hint{margin:14px 0 0;font-size:11px;letter-spacing:.24em;color:var(--soft);opacity:.8}

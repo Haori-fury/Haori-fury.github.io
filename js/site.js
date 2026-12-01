@@ -65,7 +65,7 @@ document.querySelectorAll('.chipbar').forEach(bar=>{
     last = i;
     qBox.style.opacity = 0;
     setTimeout(()=>{
-      qBox.textContent = quotes[i].text;
+      qBox.innerHTML = quotes[i].text;
       cBox.textContent = `—— ${quotes[i].author}${quotes[i].source}`;
       qBox.style.opacity = 1;
     }, 170);
