@@ -122,3 +122,55 @@ footer{border-top:1px solid var(--line);text-align:center;padding:30px 20px 44px
   .photos:not(.one) .photo:first-child{grid-column:span 2;grid-row:auto}
   .fields{grid-template-columns:1fr}
 }
+
+/* 封面 */
+.cover{position:relative;min-height:calc(100vh - 150px);display:flex;align-items:center;justify-content:center;padding:56px 20px 88px;overflow:hidden}
+.cover::before{content:"";position:absolute;inset:-15% -12%;pointer-events:none;background:
+  radial-gradient(46% 42% at 18% 18%,color-mix(in srgb,var(--accent) 11%,transparent),transparent 72%),
+  radial-gradient(40% 38% at 82% 80%,color-mix(in srgb,var(--accent) 9%,transparent),transparent 72%)}
+.cover-inner{position:relative;width:100%;max-width:760px;text-align:center;padding:66px 58px 54px;
+  background:color-mix(in srgb,var(--card) 72%,transparent);border:1px solid var(--line);border-radius:3px;
+  box-shadow:0 30px 80px color-mix(in srgb,var(--ink) 8%,transparent);backdrop-filter:blur(2px)}
+.cover-inner::before{content:"";position:absolute;inset:9px;border:1px solid color-mix(in srgb,var(--line) 62%,transparent);border-radius:2px;pointer-events:none}
+.cover-inner::after{content:"";position:absolute;left:50%;top:0;width:1px;height:34px;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--accent) 40%,transparent));transform:translateX(-.5px)}
+.cover-seal{position:absolute;top:24px;right:24px;width:46px;height:46px;display:grid;place-items:center;
+  font-family:var(--font-serif);font-size:21px;color:#fdf6ec;background:#a8483d;border-radius:7px;
+  transform:rotate(3.5deg);box-shadow:0 7px 18px rgba(126,52,42,.22);opacity:.93}
+.cover-eyebrow{margin:0 0 26px;font-size:12px;letter-spacing:.44em;text-indent:.44em;color:var(--accent)}
+.cover-rule{width:54px;height:1px;margin:0 auto 38px;background:var(--accent);opacity:.5}
+.cover-quote{position:relative;margin:0;font-family:var(--font-serif);font-weight:500;
+  font-size:clamp(23px,3.5vw,35px);line-height:1.8;letter-spacing:.055em;color:var(--ink);
+  cursor:pointer;padding:0 .55em;transition:opacity .3s ease}
+.cover-quote::before,.cover-quote::after{font-size:.58em;color:color-mix(in srgb,var(--accent) 52%,transparent);line-height:1}
+.cover-quote::before{content:"「";position:absolute;left:-.05em;top:-.18em}
+.cover-quote::after{content:"」";position:absolute;right:-.05em;bottom:-.34em}
+.cover-quote:hover{color:var(--accent-deep)}
+.cover-cite{display:block;margin:32px 0 0;font-style:normal;font-size:13px;letter-spacing:.18em;color:var(--muted)}
+.cover-cite::before{content:"";display:inline-block;width:24px;height:1px;background:var(--line);vertical-align:middle;margin-right:12px}
+.cover-hint{margin:14px 0 0;font-size:11px;letter-spacing:.24em;color:var(--soft);opacity:.8}
+.cover-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;margin-top:48px}
+.cover-link{display:inline-flex;align-items:center;gap:9px;padding:11px 28px;border-radius:999px;
+  font-size:14px;letter-spacing:.14em;text-decoration:none;color:#fff;background:var(--accent);
+  border:1px solid var(--accent);box-shadow:0 12px 26px color-mix(in srgb,var(--accent) 26%,transparent);
+  transition:transform .25s ease,box-shadow .25s ease,background .25s ease}
+.cover-link .arw{transition:transform .25s ease}
+.cover-link:hover{transform:translateY(-2px);box-shadow:0 16px 32px color-mix(in srgb,var(--accent) 32%,transparent)}
+.cover-link:hover .arw{transform:translateX(4px)}
+.cover-link.ghost{background:transparent;color:var(--accent-deep);border-color:var(--line);box-shadow:none}
+.cover-link.ghost:hover{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.cover-aside{position:absolute;right:22px;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;
+  font-family:var(--font-serif);font-size:12px;letter-spacing:.5em;color:var(--soft);opacity:.55;pointer-events:none}
+@media (max-width:720px){
+  .cover{min-height:auto;padding:26px 14px 56px}
+  .cover-inner{padding:46px 22px 40px}
+  .cover-inner::after{height:24px}
+  .cover-seal{width:37px;height:37px;font-size:17px;top:14px;right:14px;border-radius:6px}
+  .cover-eyebrow{margin-bottom:22px;font-size:11px;letter-spacing:.3em;text-indent:.3em}
+  .cover-rule{margin-bottom:30px}
+  .cover-quote{font-size:21px;line-height:1.9;padding:0 .4em}
+  .cover-cite{margin-top:26px;font-size:12px;letter-spacing:.12em}
+  .cover-cite::before{width:16px;margin-right:8px}
+  .cover-actions{margin-top:36px;gap:10px}
+  .cover-link{padding:10px 20px;font-size:13px;letter-spacing:.1em}
+  .cover-aside{display:none}
+}

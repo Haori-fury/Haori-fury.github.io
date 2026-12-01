@@ -31,7 +31,7 @@ const runSearch = debounce(async ()=>{
     const items = await Promise.all(search.results.slice(0,8).map(r=>r.data()));
     results.innerHTML = items.map(d=>`<a class="result" href="${d.url}"><b>${d.meta?.title || '未命名'}</b><small>生活 · ${d.excerpt ? d.excerpt.replace(/<[^>]*>/g,'').slice(0,80) : ''}</small></a>`).join('') || '<div class="result">没有找到匹配的内容</div>';
   }catch(err){
-    results.innerHTML = '<div class="result">搜索索引尚未就绪</div>';
+    results.innerHTML = '<div class="result">搜索暂时不可用，刷新一下再试</div>';
     console.warn('search failed', err);
   }
 }, 220);
@@ -51,3 +51,28 @@ document.querySelectorAll('.chipbar').forEach(bar=>{
     });
   });
 });
+
+/* 封面：进入时随机取一句，轻点换一句 */
+(()=>{
+  const quotes = Array.isArray(window.__BLOG_QUOTES__) ? window.__BLOG_QUOTES__ : [];
+  const qBox = document.getElementById('coverQuote');
+  const cBox = document.getElementById('coverCite');
+  if(!quotes.length || !qBox || !cBox) return;
+  let last = -1;
+  const show = ()=>{
+    let i = Math.floor(Math.random()*quotes.length);
+    if(quotes.length > 1 && i === last) i = (i + 1 + Math.floor(Math.random()*(quotes.length-1))) % quotes.length;
+    last = i;
+    qBox.style.opacity = 0;
+    setTimeout(()=>{
+      qBox.textContent = quotes[i].text;
+      cBox.textContent = `—— ${quotes[i].author}${quotes[i].source}`;
+      qBox.style.opacity = 1;
+    }, 170);
+  };
+  qBox.addEventListener('click', show);
+  qBox.setAttribute('role','button');
+  qBox.setAttribute('tabindex','0');
+  qBox.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); show(); } });
+  show();
+})();
