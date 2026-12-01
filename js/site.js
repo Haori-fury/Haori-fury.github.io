@@ -53,8 +53,9 @@ document.querySelectorAll('.chipbar').forEach(bar=>{
 });
 
 /* 封面：进入时随机取一句，轻点换一句 */
-(()=>{
-  const quotes = Array.isArray(window.__BLOG_QUOTES__) ? window.__BLOG_QUOTES__ : [];
+(()=>{ 
+  const raw = window.__BLOG_QUOTES__;
+  const quotes = typeof raw === 'string' ? JSON.parse(raw) : Array.isArray(raw) ? raw : [];
   const qBox = document.getElementById('coverQuote');
   const cBox = document.getElementById('coverCite');
   if(!quotes.length || !qBox || !cBox) return;
