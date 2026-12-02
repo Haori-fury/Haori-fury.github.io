@@ -2,7 +2,7 @@
 let pagefind;
 async function loadPagefind(){
   if(!pagefind){
-    const url = new URL('pagefind/pagefind.js', document.baseURI).href;
+    const url = document.body.dataset.searchIndex || new URL('pagefind/pagefind.js', location.origin).href;
     pagefind = await import(url);
   }
   return pagefind;
