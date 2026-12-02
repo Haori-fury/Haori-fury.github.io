@@ -10,10 +10,13 @@ async function loadPagefind(){
 function debounce(fn, ms){
   let t; return (...args)=>{clearTimeout(t); t=setTimeout(()=>fn(...args), ms)};
 }
+async function warmSearch(){
+  try{ const pf = await loadPagefind(); await pf.init?.(); }catch(err){ /* 预热失败不影响后续搜索 */ }
+}
 const overlay = document.getElementById('searchOverlay');
 const input = document.getElementById('searchInput');
 const results = document.getElementById('searchResults');
-function openSearch(){ if(!overlay) return; overlay.classList.add('open'); setTimeout(()=>input && input.focus(),30); }
+function openSearch(){ if(!overlay) return; overlay.classList.add('open'); warmSearch(); setTimeout(()=>input && input.focus(),30); }
 function closeSearch(){ if(overlay) overlay.classList.remove('open'); }
 document.getElementById('searchBtn')?.addEventListener('click', openSearch);
 overlay?.addEventListener('click', e=>{ if(e.target===overlay) closeSearch(); });
@@ -34,7 +37,7 @@ const runSearch = debounce(async ()=>{
     results.innerHTML = '<div class="result">搜索暂时不可用，刷新一下再试</div>';
     console.warn('search failed', err);
   }
-}, 220);
+}, 140);
 input?.addEventListener('input', runSearch);
 
 document.querySelectorAll('.chipbar').forEach(bar=>{
