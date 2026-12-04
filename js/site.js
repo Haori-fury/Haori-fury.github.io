@@ -1,4 +1,4 @@
-// 站内搜索（Pagefind）与标签即时筛选；无第三方请求。
+// 站内搜索（Pagefind）、标签与工作类型即时筛选；无第三方请求。
 let pagefind;
 async function loadPagefind(){
   if(!pagefind){
@@ -10,6 +10,9 @@ async function loadPagefind(){
 function debounce(fn, ms){
   let t; return (...args)=>{clearTimeout(t); t=setTimeout(()=>fn(...args), ms)};
 }
+function escapeHtml(str){
+  return String(str ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
 async function warmSearch(){
   try{ const pf = await loadPagefind(); await pf.init?.(); }catch(err){ /* 预热失败不影响后续搜索 */ }
 }
@@ -20,10 +23,12 @@ function openSearch(){ if(!overlay) return; overlay.classList.add('open'); warmS
 function closeSearch(){ if(overlay) overlay.classList.remove('open'); }
 document.getElementById('searchBtn')?.addEventListener('click', openSearch);
 overlay?.addEventListener('click', e=>{ if(e.target===overlay) closeSearch(); });
-document.addEventListener('keydown', e=>{
-  if((e.key==='/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) || ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k')){ e.preventDefault(); openSearch(); }
-  if(e.key==='Escape') closeSearch();
-});
+if(overlay){
+  document.addEventListener('keydown', e=>{
+    if((e.key==='/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) || ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k')){ e.preventDefault(); openSearch(); }
+    if(e.key==='Escape') closeSearch();
+  });
+}
 const runSearch = debounce(async ()=>{
   if(!input || !results) return;
   const q = input.value.trim();
@@ -32,7 +37,12 @@ const runSearch = debounce(async ()=>{
     const pf = await loadPagefind();
     const search = await pf.search(q, { filters: { section: 'life' } });
     const items = await Promise.all(search.results.slice(0,8).map(r=>r.data()));
-    results.innerHTML = items.map(d=>`<a class="result" href="${d.url}"><b>${d.meta?.title || '未命名'}</b><small>生活 · ${d.excerpt ? d.excerpt.replace(/<[^>]*>/g,'').slice(0,80) : ''}</small></a>`).join('') || '<div class="result">没有找到匹配的内容</div>';
+    results.innerHTML = items.map(d=>{
+      const title = escapeHtml(d.meta?.title || '未命名');
+      const excerpt = escapeHtml(d.excerpt ? d.excerpt.replace(/<[^>]*>/g,'').slice(0,80) : '');
+      const href = escapeHtml(d.url || '#');
+      return `<a class="result" href="${href}"><b>${title}</b><small>生活 · ${excerpt}</small></a>`;
+    }).join('') || '<div class="result">没有找到匹配的内容</div>';
   }catch(err){
     results.innerHTML = '<div class="result">搜索暂时不可用，刷新一下再试</div>';
     console.warn('search failed', err);
@@ -40,43 +50,89 @@ const runSearch = debounce(async ()=>{
 }, 140);
 input?.addEventListener('input', runSearch);
 
-document.querySelectorAll('.chipbar').forEach(bar=>{
-  bar.addEventListener('click', e=>{
-    const chip = e.target.closest('[data-tag]');
-    if(!chip) return;
-    e.preventDefault();
-    const tag = chip.dataset.tag;
-    bar.querySelectorAll('[data-tag]').forEach(c=>c.classList.toggle('active', c===chip));
-    const scope = bar.dataset.scope;
-    document.querySelectorAll(`.timeline[data-scope="${scope}"] .entry`).forEach(entry=>{
-      const tags = (entry.dataset.tags || '').split('|');
-      entry.style.display = (!tag || tags.includes(tag)) ? '' : 'none';
-    });
+/* 时间线筛选（标签 + 工作报告类型 + 工作页本地关键词 + 自动隐藏空月份） */
+const filterState = {};
+function applyTimelineFilter(scope){
+  const timeline = document.querySelector(`.timeline[data-scope="${scope}"]`);
+  if(!timeline) return;
+  const state = filterState[scope] || {};
+  const tag = state.tag || '';
+  const reportType = state.reportType || '';
+  const query = (state.query || '').trim().toLowerCase();
+
+  timeline.querySelectorAll('.entry').forEach(entry=>{
+    const tags = (entry.dataset.tags || '').split('|').filter(Boolean);
+    const matchTag = !tag || tags.includes(tag);
+    const matchType = !reportType || entry.dataset.reportType === reportType;
+    const matchQuery = !query || entry.textContent.toLowerCase().includes(query);
+    entry.style.display = (matchTag && matchType && matchQuery) ? '' : 'none';
   });
+
+  timeline.querySelectorAll('.month-group').forEach(group=>{
+    const hasVisible = Array.from(group.querySelectorAll('.entry')).some(el=>el.style.display !== 'none');
+    group.style.display = hasVisible ? '' : 'none';
+  });
+}
+
+document.addEventListener('click', e=>{
+  const chip = e.target.closest('.chipbar [data-tag]');
+  if(chip){
+    e.preventDefault();
+    const bar = chip.closest('.chipbar');
+    const scope = bar?.dataset.scope;
+    if(!scope) return;
+    bar.querySelectorAll('[data-tag]').forEach(c=>c.classList.toggle('active', c===chip));
+    filterState[scope] = { ...(filterState[scope] || {}), tag: chip.dataset.tag || '' };
+    applyTimelineFilter(scope);
+    return;
+  }
+
+  const typeBtn = e.target.closest('.typebar [data-report-type]');
+  if(typeBtn){
+    const bar = typeBtn.closest('.typebar');
+    const scope = bar?.dataset.scope;
+    if(!scope) return;
+    bar.querySelectorAll('[data-report-type]').forEach(b=>b.classList.toggle('active', b===typeBtn));
+    filterState[scope] = { ...(filterState[scope] || {}), reportType: typeBtn.dataset.reportType || '' };
+    applyTimelineFilter(scope);
+  }
+});
+
+document.addEventListener('input', e=>{
+  if(e.target?.id !== 'workSearch') return;
+  filterState.work = { ...(filterState.work || {}), query: e.target.value || '' };
+  applyTimelineFilter('work');
 });
 
 /* 封面：进入时随机取一句，轻点换一句 */
-(()=>{ 
+(()=>{
   const raw = window.__BLOG_QUOTES__;
   const quotes = typeof raw === 'string' ? JSON.parse(raw) : Array.isArray(raw) ? raw : [];
   const qBox = document.getElementById('coverQuote');
   const cBox = document.getElementById('coverCite');
   if(!quotes.length || !qBox || !cBox) return;
   let last = -1;
-  const show = ()=>{
+  const show = (animate = true)=>{
     let i = Math.floor(Math.random()*quotes.length);
     if(quotes.length > 1 && i === last) i = (i + 1 + Math.floor(Math.random()*(quotes.length-1))) % quotes.length;
     last = i;
-    qBox.style.opacity = 0;
-    setTimeout(()=>{
+    const apply = ()=>{
       qBox.innerHTML = quotes[i].text;
       cBox.textContent = `—— ${quotes[i].author}${quotes[i].source}`;
+    };
+    if(!animate){
+      apply();
+      return;
+    }
+    qBox.style.opacity = 0;
+    setTimeout(()=>{
+      apply();
       qBox.style.opacity = 1;
     }, 170);
   };
-  qBox.addEventListener('click', show);
+  qBox.addEventListener('click', ()=>show(true));
   qBox.setAttribute('role','button');
   qBox.setAttribute('tabindex','0');
-  qBox.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); show(); } });
-  show();
+  qBox.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); show(true); } });
+  show(false);
 })();
