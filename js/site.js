@@ -143,6 +143,11 @@ document.addEventListener('input', e=>{
   applyTimelineFilter('work');
 });
 
+/* 热力图在窄屏上默认展示最近日期 */
+document.querySelectorAll('.heat-scroll').forEach(scroll=>{
+  scroll.scrollLeft = scroll.scrollWidth;
+});
+
 /* 封面：进入时随机取一句，轻点换一句 */
 (()=>{
   const raw = window.__BLOG_QUOTES__;
