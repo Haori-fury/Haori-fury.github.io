@@ -19,31 +19,62 @@ async function warmSearch(){
 const overlay = document.getElementById('searchOverlay');
 const input = document.getElementById('searchInput');
 const results = document.getElementById('searchResults');
-function openSearch(){ if(!overlay) return; overlay.classList.add('open'); warmSearch(); setTimeout(()=>input && input.focus(),30); }
-function closeSearch(){ if(overlay) overlay.classList.remove('open'); }
-document.getElementById('searchBtn')?.addEventListener('click', openSearch);
+const searchBtn = document.getElementById('searchBtn');
+let lastFocused;
+function openSearch(){
+  if(!overlay || overlay.classList.contains('open')) return;
+  lastFocused = document.activeElement;
+  overlay.classList.add('open');
+  overlay.setAttribute('aria-hidden','false');
+  searchBtn?.setAttribute('aria-expanded','true');
+  document.body.style.overflow = 'hidden';
+  warmSearch();
+  setTimeout(()=>input && input.focus(),30);
+}
+function closeSearch(){
+  if(!overlay || !overlay.classList.contains('open')) return;
+  overlay.classList.remove('open');
+  overlay.setAttribute('aria-hidden','true');
+  searchBtn?.setAttribute('aria-expanded','false');
+  document.body.style.overflow = '';
+  if(lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+}
+searchBtn?.addEventListener('click', openSearch);
+document.getElementById('searchClose')?.addEventListener('click', closeSearch);
 overlay?.addEventListener('click', e=>{ if(e.target===overlay) closeSearch(); });
 if(overlay){
   document.addEventListener('keydown', e=>{
+    const open = overlay.classList.contains('open');
     if((e.key==='/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) || ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k')){ e.preventDefault(); openSearch(); }
-    if(e.key==='Escape') closeSearch();
+    if(e.key==='Escape'){ closeSearch(); return; }
+    if(e.key==='Tab' && open){
+      const focusable = Array.from(overlay.querySelectorAll('input, button, a[href]')).filter(el=>!el.disabled && el.offsetParent!==null);
+      const first = focusable[0];
+      const last = focusable[focusable.length-1];
+      if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last?.focus(); }
+      else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first?.focus(); }
+    }
   });
 }
+let searchSequence = 0;
 const runSearch = debounce(async ()=>{
   if(!input || !results) return;
+  const sequence = ++searchSequence;
   const q = input.value.trim();
   if(!q){ results.innerHTML=''; return; }
   try{
     const pf = await loadPagefind();
     const search = await pf.search(q, { filters: { section: 'life' } });
     const items = await Promise.all(search.results.slice(0,8).map(r=>r.data()));
+    if(sequence!==searchSequence || q!==input.value.trim()) return;
     results.innerHTML = items.map(d=>{
       const title = escapeHtml(d.meta?.title || '未命名');
       const excerpt = escapeHtml(d.excerpt ? d.excerpt.replace(/<[^>]*>/g,'').slice(0,80) : '');
       const href = escapeHtml(d.url || '#');
-      return `<a class="result" href="${href}"><b>${title}</b><small>生活 · ${excerpt}</small></a>`;
+      return '<a class="result" href="'+href+'"><b>'+title+'</b><small>生活 · '+excerpt+'</small></a>';
     }).join('') || '<div class="result">没有找到匹配的内容</div>';
   }catch(err){
+    if(sequence!==searchSequence) return;
     results.innerHTML = '<div class="result">搜索暂时不可用，刷新一下再试</div>';
     console.warn('search failed', err);
   }
@@ -53,7 +84,7 @@ input?.addEventListener('input', runSearch);
 /* 时间线筛选（标签 + 工作报告类型 + 工作页本地关键词 + 自动隐藏空月份） */
 const filterState = {};
 function applyTimelineFilter(scope){
-  const timeline = document.querySelector(`.timeline[data-scope="${scope}"]`);
+  const timeline = document.querySelector('.timeline[data-scope="'+scope+'"]');
   if(!timeline) return;
   const state = filterState[scope] || {};
   const tag = state.tag || '';
@@ -81,7 +112,11 @@ document.addEventListener('click', e=>{
     const bar = chip.closest('.chipbar');
     const scope = bar?.dataset.scope;
     if(!scope) return;
-    bar.querySelectorAll('[data-tag]').forEach(c=>c.classList.toggle('active', c===chip));
+    bar.querySelectorAll('[data-tag]').forEach(c=>{
+      const active = c===chip;
+      c.classList.toggle('active', active);
+      c.setAttribute('aria-pressed', String(active));
+    });
     filterState[scope] = { ...(filterState[scope] || {}), tag: chip.dataset.tag || '' };
     applyTimelineFilter(scope);
     return;
@@ -92,7 +127,11 @@ document.addEventListener('click', e=>{
     const bar = typeBtn.closest('.typebar');
     const scope = bar?.dataset.scope;
     if(!scope) return;
-    bar.querySelectorAll('[data-report-type]').forEach(b=>b.classList.toggle('active', b===typeBtn));
+    bar.querySelectorAll('[data-report-type]').forEach(b=>{
+      const active = b===typeBtn;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
     filterState[scope] = { ...(filterState[scope] || {}), reportType: typeBtn.dataset.reportType || '' };
     applyTimelineFilter(scope);
   }
@@ -112,27 +151,23 @@ document.addEventListener('input', e=>{
   const cBox = document.getElementById('coverCite');
   if(!quotes.length || !qBox || !cBox) return;
   let last = -1;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const show = (animate = true)=>{
     let i = Math.floor(Math.random()*quotes.length);
     if(quotes.length > 1 && i === last) i = (i + 1 + Math.floor(Math.random()*(quotes.length-1))) % quotes.length;
     last = i;
     const apply = ()=>{
       qBox.innerHTML = quotes[i].text;
-      cBox.textContent = `—— ${quotes[i].author}${quotes[i].source}`;
+      cBox.textContent = '—— '+quotes[i].author+quotes[i].source;
     };
-    if(!animate){
-      apply();
-      return;
-    }
+    if(!animate || reduceMotion.matches){ apply(); return; }
     qBox.style.opacity = 0;
-    setTimeout(()=>{
-      apply();
-      qBox.style.opacity = 1;
-    }, 170);
+    setTimeout(()=>{ apply(); qBox.style.opacity = 1; }, 170);
   };
   qBox.addEventListener('click', ()=>show(true));
   qBox.setAttribute('role','button');
   qBox.setAttribute('tabindex','0');
+  qBox.setAttribute('aria-label','换一句引文');
   qBox.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); show(true); } });
   show(false);
 })();

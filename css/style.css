@@ -189,3 +189,45 @@ footer{border-top:1px solid var(--line);text-align:center;padding:30px 20px 44px
   .cover-link{padding:10px 20px;font-size:13px;letter-spacing:.1em}
   .cover-aside{display:none}
 }
+
+/* 置顶与生活记录热力图 */
+.card.pinned{border-color:color-mix(in srgb,var(--accent) 42%,var(--line))}
+.pin-label{display:inline-flex;margin:0 10px 10px 0;padding:2px 9px;border-radius:6px;background:var(--accent);color:#fff;font-size:11px;letter-spacing:.12em}
+.activity{margin:0 0 34px;padding:24px 26px 18px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.activity-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:22px}
+.activity-head .eyebrow{margin-bottom:7px}
+.activity-head h2{margin:0;font-family:var(--font-serif);font-size:20px;font-weight:600;line-height:1.4}
+.activity-head p{flex:none;margin:0;color:var(--muted);font-size:12px}
+.activity-body{display:flex;align-items:flex-end;gap:9px}
+.heat-weekdays{flex:none;display:grid;grid-template-rows:repeat(7,12px);gap:3px;padding-top:21px;color:var(--soft);font-size:9px;line-height:12px}
+.heat-scroll{max-width:100%;overflow-x:auto;padding:0 0 9px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.heat-months{display:grid;grid-template-columns:repeat(53,12px);gap:3px;height:18px;margin-bottom:3px;color:var(--soft);font-size:10px;line-height:18px;white-space:nowrap}
+.heat-grid{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:12px;gap:3px;width:max-content}
+.heat-cell{display:block;width:12px;height:12px;border-radius:2px}
+.heat-cell.level-0,.heat-legend .level-0{background:var(--accent-soft)}
+.heat-cell.level-1,.heat-legend .level-1{background:color-mix(in srgb,var(--accent) 32%,var(--accent-soft))}
+.heat-cell.level-2,.heat-legend .level-2{background:color-mix(in srgb,var(--accent) 55%,var(--accent-soft))}
+.heat-cell.level-3,.heat-legend .level-3{background:color-mix(in srgb,var(--accent) 78%,var(--accent-soft))}
+.heat-cell.level-4,.heat-legend .level-4{background:var(--accent-deep)}
+.heat-cell.future{opacity:.32}
+.activity-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:7px;color:var(--soft);font-size:11px}
+.heat-legend{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.heat-legend i{display:inline-block;width:10px;height:10px;border-radius:2px}
+@media (max-width:720px){
+  .activity{padding:20px 18px 16px}
+  .activity-head{align-items:flex-start;flex-direction:column;gap:7px;margin-bottom:16px}
+  .activity-head h2{font-size:18px}
+  .activity-foot{align-items:flex-start;flex-direction:column;gap:8px}
+}
+
+/* 搜索、筛选与键盘可访问性 */
+.search-input-row{display:flex;align-items:center}
+.search-input-row input{flex:1;min-width:0}
+.search-close{flex:none;width:38px;height:38px;margin-right:14px;border:0;border-radius:50%;background:transparent;color:var(--muted);font:inherit;font-size:26px;line-height:1;cursor:pointer}
+.search-close:hover{background:var(--accent-soft);color:var(--accent-deep)}
+.meta a.chip{text-decoration:none}
+a:focus-visible,button:focus-visible,input:focus-visible,[role="button"]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
