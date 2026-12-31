@@ -176,3 +176,45 @@ document.querySelectorAll('.heat-scroll').forEach(scroll=>{
   qBox.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); show(true); } });
   show(false);
 })();
+
+/* 文章图片轮播：方向键、按钮、圆点、触摸滑动 */
+document.querySelectorAll('.carousel').forEach(carousel=>{
+  const track = carousel.querySelector('.carousel-track');
+  const slides = Array.from(carousel.querySelectorAll('.carousel-slide'));
+  const dots = Array.from(carousel.querySelectorAll('.carousel-dot'));
+  const counter = carousel.querySelector('.carousel-counter');
+  const prevBtn = carousel.querySelector('.carousel-btn.prev');
+  const nextBtn = carousel.querySelector('.carousel-btn.next');
+  if(!track || slides.length < 2) return;
+  let current = 0;
+  const total = slides.length;
+
+  function goTo(index){
+    current = (index + total) % total;
+    track.style.transform = 'translateX(-' + (current * 100) + '%)';
+    slides.forEach((s,i)=>s.classList.toggle('active', i===current));
+    dots.forEach((d,i)=>{
+      d.classList.toggle('active', i===current);
+      d.setAttribute('aria-selected', String(i===current));
+    });
+    if(counter) counter.textContent = (current+1) + ' / ' + total;
+  }
+
+  prevBtn?.addEventListener('click', ()=>goTo(current-1));
+  nextBtn?.addEventListener('click', ()=>goTo(current+1));
+  dots.forEach((d,i)=>d.addEventListener('click', ()=>goTo(i)));
+
+  carousel.addEventListener('keydown', e=>{
+    if(e.key==='ArrowLeft'){ e.preventDefault(); goTo(current-1); }
+    if(e.key==='ArrowRight'){ e.preventDefault(); goTo(current+1); }
+  });
+  carousel.setAttribute('tabindex','0');
+
+  let touchStartX = 0;
+  let touchDelta = 0;
+  carousel.addEventListener('touchstart', e=>{ touchStartX = e.touches[0].clientX; touchDelta = 0; }, {passive:true});
+  carousel.addEventListener('touchmove', e=>{ touchDelta = e.touches[0].clientX - touchStartX; }, {passive:true});
+  carousel.addEventListener('touchend', ()=>{
+    if(Math.abs(touchDelta) > 50) goTo(current + (touchDelta < 0 ? 1 : -1));
+  });
+});

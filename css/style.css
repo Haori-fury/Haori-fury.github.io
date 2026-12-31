@@ -233,6 +233,29 @@ footer{border-top:1px solid var(--line);text-align:center;padding:30px 20px 44px
 .search-close:hover{background:var(--accent-soft);color:var(--accent-deep)}
 .meta a.chip{text-decoration:none}
 a:focus-visible,button:focus-visible,input:focus-visible,[role="button"]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* 文章图片轮播 */
+.carousel{position:relative;margin:18px 0 24px;border-radius:var(--radius);overflow:hidden;background:#1a1714;box-shadow:var(--shadow)}
+.carousel-track{display:flex;transition:transform .4s cubic-bezier(.4,0,.2,1)}
+.carousel-slide{flex:0 0 100%;display:flex;align-items:center;justify-content:center;min-height:280px;max-height:520px}
+.carousel-slide img{width:100%;height:100%;max-height:520px;object-fit:contain;display:block}
+.carousel-btn{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.82);color:#3c332b;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .25s ease,background .2s ease;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.carousel:hover .carousel-btn,.carousel:focus-within .carousel-btn{opacity:1}
+.carousel-btn:hover{background:#fff}
+.carousel-btn.prev{left:12px}
+.carousel-btn.next{right:12px}
+.carousel-footer{position:absolute;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 16px;background:linear-gradient(to top,rgba(20,17,14,.55),transparent)}
+.carousel-dots{display:flex;gap:6px}
+.carousel-dot{width:8px;height:8px;border:0;border-radius:50%;background:rgba(255,255,255,.4);cursor:pointer;padding:0;transition:background .2s ease,transform .2s ease}
+.carousel-dot.active{background:#fff;transform:scale(1.3)}
+.carousel-counter{color:rgba(255,255,255,.85);font-size:12px;letter-spacing:.06em;white-space:nowrap}
+@media (max-width:720px){
+  .carousel-slide{min-height:200px;max-height:380px}
+  .carousel-slide img{max-height:380px}
+  .carousel-btn{opacity:1;width:34px;height:34px;font-size:18px}
+  .carousel-btn.prev{left:8px}
+  .carousel-btn.next{right:8px}
+}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
