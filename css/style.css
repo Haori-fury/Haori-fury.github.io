@@ -234,6 +234,16 @@ footer{border-top:1px solid var(--line);text-align:center;padding:30px 20px 44px
 .meta a.chip{text-decoration:none}
 a:focus-visible,button:focus-visible,input:focus-visible,[role="button"]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
+/* 引文集 */
+.cover-hint a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent)}
+.cover-hint a:hover{color:var(--accent-deep)}
+.quotes-page{max-width:660px}
+.quotes-group{margin-bottom:36px}
+.quotes-author{font-family:var(--font-serif);font-size:17px;font-weight:600;color:var(--accent-deep);margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.quotes-item{margin:0 0 16px;padding:14px 18px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.quotes-item p{margin:0;font-family:var(--font-serif);font-size:15px;line-height:1.9;color:var(--ink)}
+.quotes-item cite{display:block;margin-top:8px;font-style:normal;font-size:12px;color:var(--soft)}
+
 /* 总览归档列表 */
 .archive{max-width:660px}
 .archive-group{margin-bottom:28px}
