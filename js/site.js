@@ -218,3 +218,29 @@ document.querySelectorAll('.carousel').forEach(carousel=>{
     if(Math.abs(touchDelta) > 50) goTo(current + (touchDelta < 0 ? 1 : -1));
   });
 });
+
+/* 引文集：作者筛选 + 锚点跳转 */
+(()=>{
+  const bar = document.querySelector('.quotes-filter');
+  if(!bar) return;
+  const groups = Array.from(document.querySelectorAll('.quotes-group'));
+  bar.addEventListener('click', e=>{
+    const chip = e.target.closest('[data-author]');
+    if(!chip) return;
+    const author = chip.dataset.author;
+    bar.querySelectorAll('[data-author]').forEach(c=>{
+      const active = c===chip;
+      c.classList.toggle('active', active);
+      c.setAttribute('aria-pressed', String(active));
+    });
+    groups.forEach(g=>{
+      g.style.display = (!author || g.dataset.author===author) ? '' : 'none';
+    });
+    if(author){
+      const target = document.getElementById('quote-' + CSS.escape(author));
+      if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+    } else {
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+  });
+})();

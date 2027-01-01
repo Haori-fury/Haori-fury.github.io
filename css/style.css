@@ -238,8 +238,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,[role="button"]:focus-v
 .cover-hint a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent)}
 .cover-hint a:hover{color:var(--accent-deep)}
 .quotes-page{max-width:660px}
-.quotes-group{margin-bottom:36px}
+.quotes-filter{margin-left:0;margin-bottom:24px;position:sticky;top:72px;z-index:10;background:var(--page);padding:8px 0}
+.quotes-group{margin-bottom:36px;scroll-margin-top:130px}
 .quotes-author{font-family:var(--font-serif);font-size:17px;font-weight:600;color:var(--accent-deep);margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.quotes-count{font-size:12px;font-weight:400;color:var(--soft);margin-left:8px}
 .quotes-item{margin:0 0 16px;padding:14px 18px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .quotes-item p{margin:0;font-family:var(--font-serif);font-size:15px;line-height:1.9;color:var(--ink)}
 .quotes-item cite{display:block;margin-top:8px;font-style:normal;font-size:12px;color:var(--soft)}
