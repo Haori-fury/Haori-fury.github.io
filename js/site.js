@@ -64,14 +64,15 @@ const runSearch = debounce(async ()=>{
   if(!q){ results.innerHTML=''; return; }
   try{
     const pf = await loadPagefind();
-    const search = await pf.search(q, { filters: { section: 'life' } });
+    const search = await pf.search(q);
     const items = await Promise.all(search.results.slice(0,8).map(r=>r.data()));
     if(sequence!==searchSequence || q!==input.value.trim()) return;
     results.innerHTML = items.map(d=>{
       const title = escapeHtml(d.meta?.title || '未命名');
       const excerpt = escapeHtml(d.excerpt ? d.excerpt.replace(/<[^>]*>/g,'').slice(0,80) : '');
       const href = escapeHtml(d.url || '#');
-      return '<a class="result" href="'+href+'"><b>'+title+'</b><small>生活 · '+excerpt+'</small></a>';
+      const label = (d.url||'').includes('/reading/') ? '拾文' : '生活';
+      return '<a class="result" href="'+href+'"><b>'+title+'</b><small>'+label+' · '+excerpt+'</small></a>';
     }).join('') || '<div class="result">没有找到匹配的内容</div>';
   }catch(err){
     if(sequence!==searchSequence) return;
@@ -85,24 +86,32 @@ input?.addEventListener('input', runSearch);
 const filterState = {};
 function applyTimelineFilter(scope){
   const timeline = document.querySelector('.timeline[data-scope="'+scope+'"]');
-  if(!timeline) return;
+  const readingList = document.querySelector('.reading-list');
   const state = filterState[scope] || {};
   const tag = state.tag || '';
   const reportType = state.reportType || '';
   const query = (state.query || '').trim().toLowerCase();
 
-  timeline.querySelectorAll('.entry').forEach(entry=>{
-    const tags = (entry.dataset.tags || '').split('|').filter(Boolean);
-    const matchTag = !tag || tags.includes(tag);
-    const matchType = !reportType || entry.dataset.reportType === reportType;
-    const matchQuery = !query || entry.textContent.toLowerCase().includes(query);
-    entry.style.display = (matchTag && matchType && matchQuery) ? '' : 'none';
-  });
+  if(timeline){
+    timeline.querySelectorAll('.entry').forEach(entry=>{
+      const tags = (entry.dataset.tags || '').split('|').filter(Boolean);
+      const matchTag = !tag || tags.includes(tag);
+      const matchType = !reportType || entry.dataset.reportType === reportType;
+      const matchQuery = !query || entry.textContent.toLowerCase().includes(query);
+      entry.style.display = (matchTag && matchType && matchQuery) ? '' : 'none';
+    });
+    timeline.querySelectorAll('.month-group').forEach(group=>{
+      const hasVisible = Array.from(group.querySelectorAll('.entry')).some(el=>el.style.display !== 'none');
+      group.style.display = hasVisible ? '' : 'none';
+    });
+  }
 
-  timeline.querySelectorAll('.month-group').forEach(group=>{
-    const hasVisible = Array.from(group.querySelectorAll('.entry')).some(el=>el.style.display !== 'none');
-    group.style.display = hasVisible ? '' : 'none';
-  });
+  if(readingList && scope==='reading'){
+    readingList.querySelectorAll('.reading-card').forEach(card=>{
+      const tags = (card.dataset.tags || '').split('|').filter(Boolean);
+      card.style.display = (!tag || tags.includes(tag)) ? '' : 'none';
+    });
+  }
 }
 
 document.addEventListener('click', e=>{
