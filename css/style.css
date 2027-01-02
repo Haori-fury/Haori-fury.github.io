@@ -267,6 +267,13 @@ body[data-view="reading"]{
 .reading-page{margin-bottom:16px}
 .reading-page img{width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--line)}
 .reading-note-top{font-size:14px;color:var(--muted);font-style:italic;margin:0 0 18px;padding:10px 14px;background:var(--accent-soft);border-radius:8px}
+.reading-zoom{display:flex;align-items:center;gap:8px;margin:0 0 16px;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;position:sticky;top:72px;z-index:10}
+.zoom-btn{border:1px solid var(--line);background:var(--page);color:var(--ink);border-radius:6px;padding:4px 12px;font:inherit;font-size:14px;cursor:pointer;transition:background .2s ease}
+.zoom-btn:hover{background:var(--accent-soft);color:var(--accent-deep)}
+.zoom-reset{font-size:12px;color:var(--muted)}
+.zoom-level{font-size:13px;color:var(--muted);min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+.reading-pages{overflow-x:auto}
+.reading-pages.zoomed .reading-page img{max-width:none}
 @media (max-width:720px){
   .reading-thumb{width:64px;height:85px}
   .reading-card-link{padding:14px}

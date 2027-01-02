@@ -253,3 +253,28 @@ document.querySelectorAll('.carousel').forEach(carousel=>{
     }
   });
 })();
+
+/* 拾文阅读缩放 */
+(()=>{
+  const pages = document.getElementById('readingPages');
+  const levelEl = document.getElementById('zoomLevel');
+  if(!pages || !levelEl) return;
+  const KEY = 'reading-zoom';
+  let zoom = parseInt(localStorage.getItem(KEY)) || 100;
+  const MIN = 80, MAX = 250, STEP = 20;
+
+  function apply(){
+    zoom = Math.max(MIN, Math.min(MAX, zoom));
+    pages.querySelectorAll('.reading-page img').forEach(img=>{
+      img.style.width = zoom + '%';
+    });
+    pages.classList.toggle('zoomed', zoom > 100);
+    levelEl.textContent = zoom + '%';
+    localStorage.setItem(KEY, String(zoom));
+  }
+
+  document.getElementById('zoomIn')?.addEventListener('click', ()=>{ zoom += STEP; apply(); });
+  document.getElementById('zoomOut')?.addEventListener('click', ()=>{ zoom -= STEP; apply(); });
+  document.getElementById('zoomReset')?.addEventListener('click', ()=>{ zoom = 100; apply(); });
+  apply();
+})();
